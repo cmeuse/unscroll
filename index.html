@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Unscroll: Break Free</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --text: #e8e8f0;
+      --muted: #7070a0;
+      --accent: #b57bee;
+      --accent2: #7ee8d4;
+      --danger: #f27b7b;
+      --warn: #f2b97b;
+      --glow: rgba(181,123,238,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 6vw;
+      background: rgba(10,10,15,0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 100px;
+      font-size: 0.8rem !important;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 6vw 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(181,123,238,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(126,232,212,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(181,123,238,0.1);
+      border: 1px solid rgba(181,123,238,0.25);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 2rem;
+    }
+    .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      max-width: 14ch;
+      margin-bottom: 1.75rem;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--muted);
+      max-width: 52ch;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+    .hero-cta-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.85rem 2rem;
+      border-radius: 100px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 0 32px rgba(181,123,238,0.3);
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-block;
+      color: var(--muted);
+      padding: 0.85rem 2rem;
+      border-radius: 100px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+      animation: scrollLine 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollLine { 0%{opacity:0;transform:scaleY(0);transform-origin:top} 50%{opacity:1} 100%{opacity:0;transform:scaleY(1)} }
+
+    /* SECTIONS */
+    section { padding: 7rem 6vw; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 58ch;
+      line-height: 1.75;
+      font-weight: 300;
+    }
+    .section-header { margin-bottom: 4rem; }
+
+    /* STATS */
+    .stats-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      margin-top: 3.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      padding: 2.5rem 2rem;
+      transition: background 0.3s;
+    }
+    .stat-card:hover { background: #15151f; }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 4vw, 3.75rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .stat-number.accent { color: var(--accent); }
+    .stat-number.danger { color: var(--danger); }
+    .stat-number.warn { color: var(--warn); }
+    .stat-number.teal { color: var(--accent2); }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      font-weight: 400;
+    }
+    .stat-source {
+      display: block;
+      margin-top: 1rem;
+      font-size: 0.68rem;
+      color: #40405a;
+      letter-spacing: 0.04em;
+    }
+
+    /* ALGORITHM */
+    .algo-section { }
+    .algo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media(max-width:750px){ .algo-grid { grid-template-columns:1fr; } }
+    .algo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 2.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+    .algo-card:hover { border-color: rgba(181,123,238,0.35); transform: translateY(-2px); }
+    .algo-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .algo-card:hover::before { opacity: 1; }
+    .algo-icon {
+      width: 44px; height: 44px;
+      background: rgba(181,123,238,0.1);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .algo-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.01em;
+    }
+    .algo-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .algo-card.wide { grid-column: 1 / -1; }
+
+    /* MENTAL HEALTH */
+    .mental-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .mental-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+    @media(max-width:900px){ .mental-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:580px){ .mental-grid { grid-template-columns: 1fr; } }
+    .mental-card {
+      border-radius: 1.25rem;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: transform 0.2s;
+    }
+    .mental-card:hover { transform: translateY(-3px); }
+    .mental-card .tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+    .tag-red { background: rgba(242,123,123,0.15); color: var(--danger); }
+    .tag-warn { background: rgba(242,185,123,0.15); color: var(--warn); }
+    .tag-purple { background: rgba(181,123,238,0.15); color: var(--accent); }
+    .mental-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      letter-spacing: -0.01em;
+    }
+    .mental-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+    .mental-highlight {
+      display: block;
+      margin-top: 1.25rem;
+      padding: 0.85rem 1rem;
+      background: rgba(255,255,255,0.025);
+      border-radius: 0.6rem;
+      font-size: 0.78rem;
+      color: var(--text);
+      font-weight: 500;
+      border-left: 2px solid var(--accent);
+    }
+
+    /* QUOTE BAND */
+    .quote-band {
+      padding: 6rem 6vw;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .quote-band::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(181,123,238,0.08) 0%, transparent 70%);
+    }
+    .quote-band blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      max-width: 22ch;
+      margin: 0 auto 2rem;
+      position: relative;
+    }
+    .quote-band blockquote em { color: var(--accent); font-style: italic; }
+    .quote-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 50ch;
+      margin: 0 auto 3rem;
+      line-height: 1.75;
+    }
+
+    /* TIMELINE */
+    .timeline-section { }
+    .timeline {
+      position: relative;
+      margin-top: 4rem;
+      padding-left: 2.5rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3.5rem;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.5rem;
+      top: 0.3rem;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(181,123,238,0.6);
+      transform: translateX(-4.5px);
+    }
+    .timeline-item h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .timeline-item p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; max-width: 60ch; }
+
+    /* CTA */
+    .cta-section {
+      text-align: center;
+      padding: 8rem 6vw;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 50% 100%, rgba(181,123,238,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 20%, rgba(126,232,212,0.06) 0%, transparent 70%);
+    }
+    .cta-section .section-label { display: block; }
+    .cta-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.25rem, 5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      margin: 0.5rem auto 1.5rem;
+    }
+    .cta-section h2 em { font-style: italic; color: var(--accent); }
+    .cta-section p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 50ch;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+    .email-form {
+      display: flex;
+      gap: 0.75rem;
+      max-width: 440px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .email-form input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.85rem 1.25rem;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .email-form input::placeholder { color: var(--muted); }
+    .email-form input:focus { border-color: var(--accent); }
+    .email-form button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.85rem 1.75rem;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 0 24px rgba(181,123,238,0.3);
+    }
+    .email-form button:hover { opacity: 0.85; transform: translateY(-1px); }
+    .form-note { font-size: 0.72rem; color: var(--muted); margin-top: 1rem; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer .logo { font-size: 1rem; }
+    footer p { font-size: 0.78rem; color: var(--muted); }
+
+    /* FADE IN */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up:nth-child(1) { transition-delay: 0s; }
+    .fade-up:nth-child(2) { transition-delay: 0.08s; }
+    .fade-up:nth-child(3) { transition-delay: 0.16s; }
+    .fade-up:nth-child(4) { transition-delay: 0.24s; }
+    .fade-up:nth-child(5) { transition-delay: 0.32s; }
+    .fade-up:nth-child(6) { transition-delay: 0.40s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Un<span>scroll</span></div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-eyebrow"><span class="dot"></span> Built for Young Adults</div>
+    <h1>Find your <em>motivation</em> again.</h1>
+    <p>How often do you find yourself unmotivated for school because you're on your phone? We don't block your apps. We work inside them, to help you see what you're missing out on.</p>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section" id="stats">
+    <div class="section-header">
+      <div class="section-label">The Numbers Don't Lie</div>
+      <h2 class="section-title">We're living inside<br>someone else's algorithm</h2>
+      <p class="section-subtitle">Current solutions just restrict your screen time, adding frustration on top of frustration. The problem runs deeper than that. Here's what's actually happening.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card fade-up">
+        <div class="stat-number danger">2h 23m</div>
+        <div class="stat-label">Average time spent on social media per day globally. That adds up to over 500 million years of collective human time annually.</div>
+        <span class="stat-source">DataReportal, Digital 2024 Global Overview</span>
+      </div>
+      <div class="stat-card fade-up">
+        <div class="stat-number accent">5B+</div>
+        <div class="stat-label">People worldwide actively use social media, representing 62.3% of the entire global population.</div>
+        <span class="stat-source">DataReportal / We Are Social, Digital 2024</span>
+      </div>
+      <div class="stat-card fade-up">
+        <div class="stat-number warn">80%</div>
+        <div class="stat-label">Of people reach for their phone within 15 minutes of waking up, with 62% grabbing it immediately upon waking.</div>
+        <span class="stat-source">IDC Research, sponsored by Facebook</span>
+      </div>
+      <div class="stat-card fade-up">
+        <div class="stat-number teal">47 sec</div>
+        <div class="stat-label">Average time spent on a single screen before switching attention, down from 2.5 minutes measured in 2004.</div>
+        <span class="stat-source">Gloria Mark, UC Irvine, "Attention Span" (2023)</span>
+      </div>
+      <div class="stat-card fade-up">
+        <div class="stat-number danger">2x</div>
+        <div class="stat-label">The increased risk of depression and anxiety for teens who spend more than 3 hours daily on social platforms.</div>
+        <span class="stat-source">U.S. Surgeon General Advisory, 2023</span>
+      </div>
+      <div class="stat-card fade-up">
+        <div class="stat-number accent">$247B</div>
+        <div class="stat-label">Global social media advertising revenue in 2024, up 14.3% year-on-year. Your attention is the product.</div>
+        <span class="stat-source">WARC / Statista, 2024</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALGORITHM -->
+  <section class="algo-section" id="algorithm">
+    <div class="section-header">
+      <div class="section-label">How They Hook You</div>
+      <h2 class="section-title">The machine that<br>never sleeps</h2>
+      <p class="section-subtitle">Every feature was engineered to keep you on the platform as long as possible. Blocking apps doesn't fix this. Understanding it does.</p>
+    </div>
+    <div class="algo-grid">
+      <div class="algo-card fade-up">
+        <div class="algo-icon">🎰</div>
+        <h3>Variable Reward Loops</h3>
+        <p>Feeds mimic slot machines. You don't know if the next scroll will bring something amazing or mundane, and that unpredictability is precisely what makes it compulsive. The same dopamine pathway that drives gambling drives the scroll.</p>
+      </div>
+      <div class="algo-card fade-up">
+        <div class="algo-icon">🔔</div>
+        <h3>Notification Engineering</h3>
+        <p>Notifications are timed and crafted to pull you back at your weakest moments. Platforms A/B test thousands of notification variants to maximize the chance you return, regardless of whether the content actually matters to you.</p>
+      </div>
+      <div class="algo-card fade-up">
+        <div class="algo-icon">👁️</div>
+        <h3>Infinite Scroll</h3>
+        <p>There is no bottom. Intentionally. Removing the natural stopping point removes your cue to stop. The feature was invented by a designer who has since called it "one of the most regrettable things I ever made."</p>
+      </div>
+      <div class="algo-card fade-up">
+        <div class="algo-icon">❤️</div>
+        <h3>Social Validation Metrics</h3>
+        <p>Likes, shares, and follower counts turn human connection into a scoreboard. Your brain releases cortisol when the numbers drop, creating a low-grade anxiety loop specifically designed to bring you back for reassurance.</p>
+      </div>
+      <div class="algo-card wide fade-up">
+        <div class="algo-icon">🧠</div>
+        <h3>Emotional Contagion at Scale</h3>
+        <p>In 2014, Facebook published a peer-reviewed study revealing they had secretly manipulated approximately 689,000 users' feeds to alter emotional states. It worked. Algorithms systematically surface outrage and fear because negative emotional content drives significantly higher engagement than positive content. You're not seeing the world. You're seeing what keeps you most agitated.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE BAND -->
+  <div class="quote-band">
+    <blockquote>
+      "We have created tools that are <em>ripping apart</em> the social fabric."
+    </blockquote>
+    <p class="quote-sub">Chamath Palihapitiya, former VP of User Growth at Facebook, speaking at Stanford Graduate School of Business, 2017.</p>
+  </div>
+
+  <!-- MENTAL HEALTH -->
+  <section class="mental-section" id="mental">
+    <div class="section-header">
+      <div class="section-label">The Cost to Your Mind</div>
+      <h2 class="section-title">What constant connection<br>is quietly doing</h2>
+      <p class="section-subtitle">The effects aren't always obvious. They accumulate slowly, mistaken for personality traits. This isn't who you are. It's what prolonged exposure does.</p>
+    </div>
+    <div class="mental-grid">
+      <div class="mental-card fade-up">
+        <span class="tag tag-red">Anxiety</span>
+        <h3>Perpetual Comparison Syndrome</h3>
+        <p>Feeds surface a curated highlight reel of everyone else's best moments against your unfiltered reality. Chronic social comparison activates the brain's threat-detection system and sustains low-grade anxiety.</p>
+        <span class="mental-highlight">Teens who spend 3+ hours daily on social media have double the risk of depression and anxiety. (U.S. Surgeon General, 2023)</span>
+      </div>
+      <div class="mental-card fade-up">
+        <span class="tag tag-warn">Focus</span>
+        <h3>Fractured Attention Spans</h3>
+        <p>Constant context-switching between micro-content trains the brain to expect a new stimulus every few seconds. Deep, sustained focus becomes uncomfortable and eventually inaccessible.</p>
+        <span class="mental-highlight">It takes an average of 23 minutes and 15 seconds to fully regain focus after a single interruption. (Gloria Mark, UC Irvine)</span>
+      </div>
+      <div class="mental-card fade-up">
+        <span class="tag tag-red">Depression</span>
+        <h3>The Loneliness Paradox</h3>
+        <p>Despite record levels of digital connection, loneliness has become an epidemic. Passive scrolling through others' lives is strongly and consistently linked to depressive symptoms in research literature.</p>
+        <span class="mental-highlight">71% of heavy social media users report feelings of loneliness, compared to 52% of light users. (Cigna U.S. Loneliness Index, 10,000 adults)</span>
+      </div>
+      <div class="mental-card fade-up">
+        <span class="tag tag-purple">Sleep</span>
+        <h3>Disrupted Sleep Architecture</h3>
+        <p>Blue light suppresses melatonin. But beyond the light, the psychological stimulation of a social feed keeps your nervous system in a threat-alert state long after the screen goes dark.</p>
+        <span class="mental-highlight">70% of people look at social media while in bed at night, with heavy nighttime users significantly more likely to suffer from insomnia. (National Library of Medicine)</span>
+      </div>
+      <div class="mental-card fade-up">
+        <span class="tag tag-warn">Identity</span>
+        <h3>Performance Over Presence</h3>
+        <p>When life becomes content, we stop experiencing moments and start producing them. Identity becomes inseparable from audience approval, making authentic selfhood progressively harder to access.</p>
+        <span class="mental-highlight">College access to Facebook was linked to a 7% increase in severe depression and a 20% increase in anxiety disorder diagnoses. (MIT Sloan, peer-reviewed)</span>
+      </div>
+      <div class="mental-card fade-up">
+        <span class="tag tag-red">Motivation</span>
+        <h3>Dopamine Dysregulation</h3>
+        <p>Constant micro-rewards from likes and notifications recalibrate your brain's reward baseline. Real-world goals, relationships, and creative work deliver less and less satisfaction by comparison over time.</p>
+        <span class="mental-highlight">A 2024 study in JAMA Pediatrics found teens who reduced usage to 30 minutes daily showed significant drops in depression and loneliness in just three weeks.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="logo">Un<span>scroll</span></div>
+<p>Your attention belongs to you.</p>
+  </footer>
+
+  <script>
+    // Intersection Observer for fade-up animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Count-up animation for stat numbers
+    function animateCount(el) {
+      const text = el.textContent;
+      const num = parseFloat(text.replace(/[^0-9.]/g, ''));
+      const suffix = text.replace(/[0-9.]/g, '');
+      if (isNaN(num) || num === 0) return;
+      let start = 0;
+      const duration = 1600;
+      const startTime = performance.now();
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = (num * ease);
+        el.textContent = (current < 10 ? current.toFixed(1) : Math.round(current)) + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    const statObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          animateCount(e.target);
+          statObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stat-number').forEach(el => statObserver.observe(el));
+
+    // Email form
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const input = document.getElementById('emailInput');
+      btn.textContent = 'You\'re on the list!';
+      btn.style.background = '#3dbc8e';
+      btn.style.boxShadow = '0 0 24px rgba(61,188,142,0.3)';
+      input.disabled = true;
+      btn.disabled = true;
+    }
+  </script>
+</body>
+</html>
